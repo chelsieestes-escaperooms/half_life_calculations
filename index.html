@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Half-Life Containment Escape Room — Nuclear Chemistry Review</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Aurora palette & tokens */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+
+      /* 3. Shared semantic, scale, spacing & motion tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 38%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 38%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+      --amber-border: color-mix(in srgb, var(--data-3) 40%, transparent);
+      --chart-area: color-mix(in srgb, var(--data-1) 12%, transparent);
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .page-header {
+      display: grid;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .page-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .page-lede {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+
+    /* Telemetry Command Bar (asymmetric 2-column grid) */
+    .command-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Progress strip */
+    .seal-panel {
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+    .seal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .seal-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .seal-track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .seal-node {
+      display: grid;
+      gap: var(--space-xs);
+      justify-items: start;
+      text-align: left;
+      min-height: 2.75rem;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .seal-node:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .seal-node:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .seal-node.is-active {
+      border-color: var(--cyan-border);
+      background: var(--cyan-tint);
+      color: var(--on-surface);
+    }
+    .seal-node.is-cleared {
+      border-color: var(--sage-border);
+      background: var(--sage-tint);
+      color: var(--on-surface);
+    }
+    .seal-node-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      color: inherit;
+    }
+    .seal-node-name {
+      font-size: var(--label-size);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Master Override Panel */
+    .override-panel {
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+    .code-slots {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .code-slot {
+      display: grid;
+      place-items: center;
+      min-height: 3rem;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+    }
+    .code-slot.is-filled {
+      border-color: var(--sage-border);
+      color: var(--tertiary);
+      background: var(--sage-tint);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 2.75rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: var(--body-size);
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-compact {
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .btn-danger-armed {
+      background: var(--error-tint);
+      border-color: var(--error-border);
+      color: var(--error);
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .chip-locked {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+    .chip-active {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid var(--cyan-border);
+    }
+    .chip-cleared {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+    }
+
+    /* Collapsible Formula Reference */
+    .reference-drawer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .reference-summary {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      list-style: none;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      min-height: 2.75rem;
+    }
+    .reference-summary::-webkit-details-marker { display: none; }
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .formula-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .formula-expr {
+      font-family: var(--font-label);
+      font-size: var(--subhead-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .formula-desc {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Chambers Stack */
+    .chambers-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .chamber-card {
+      container-type: inline-size;
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .chamber-card.is-active {
+      border-color: var(--cyan-border);
+    }
+    .chamber-card.is-cleared {
+      border-color: var(--sage-border);
+    }
+    .chamber-card.is-locked {
+      opacity: 0.72;
+    }
+
+    .chamber-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .chamber-title-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .chamber-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .chamber-prompt {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+      line-height: 1.6;
+    }
+    .chamber-prompt strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .chamber-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (max-width: 700px) {
+      .chamber-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .locked-notice {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Recessed Lab Wells */
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Interactive Stepper / Controls */
+    .stress-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .stress-btn {
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .stress-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .stress-btn.is-selected {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+      color: var(--data-3);
+    }
+
+    .mass-bar-track {
+      height: 1.25rem;
+      width: 100%;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .mass-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .mass-bar-fill.is-target {
+      background: var(--tertiary);
+    }
+
+    .step-history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .step-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+    }
+    .step-pill.is-latest {
+      border-color: var(--cyan-border);
+      color: var(--primary);
+      background: var(--cyan-tint);
+    }
+    .step-pill.is-hit {
+      border-color: var(--sage-border);
+      color: var(--tertiary);
+      background: var(--sage-tint);
+    }
+
+    /* Cesium-137 SVG Graph */
+    .chart-shell {
+      min-height: 300px;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      min-height: 250px;
+      display: block;
+    }
+    .probe-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .probe-btn {
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .probe-btn:hover {
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+    .probe-btn.is-active {
+      background: var(--cyan-tint);
+      border-color: var(--cyan-border);
+      color: var(--primary);
+    }
+
+    /* Answer Form Controls */
+    .lock-form {
+      display: grid;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .text-input,
+    .select-input {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+      font-family: var(--font-body);
+    }
+    .text-input:focus-visible,
+    .select-input:focus-visible {
+      border-color: var(--primary);
+    }
+    .text-input.is-error,
+    .select-input.is-error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 2px var(--error-tint);
+    }
+    .text-input.is-valid,
+    .select-input.is-valid {
+      border-color: var(--tertiary);
+      box-shadow: 0 0 0 2px var(--sage-tint);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feedback-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback-box.is-visible { display: block; }
+    .feedback-box.is-error {
+      background: var(--error-tint);
+      border: 1px solid var(--error-border);
+      color: var(--error);
+    }
+    .feedback-box.is-success {
+      background: var(--sage-tint);
+      border: 1px solid var(--sage-border);
+      color: var(--tertiary);
+    }
+    .feedback-box.is-hint {
+      background: var(--amber-tint);
+      border: 1px solid var(--amber-border);
+      color: var(--data-3);
+    }
+
+    /* Final Escape Airlock & Post-Escape Sandbox */
+    .airlock-panel {
+      display: grid;
+      gap: var(--space-lg);
+      border-color: var(--outline);
+    }
+    .airlock-panel.is-escaped {
+      border-color: var(--sage-border);
+    }
+    .airlock-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 260px) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .summary-table-wrap {
+      overflow-x: auto;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+    .summary-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+    }
+    .summary-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    .summary-table td.num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+      white-space: nowrap;
+    }
+
+    /* Custom Half-Life Simulator */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .input-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 5.5rem;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 2.75rem;
+    }
+
+    .source-footer {
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .command-grid,
+      .sandbox-grid,
+      .airlock-entry {
+        grid-template-columns: 1fr;
+      }
+      .seal-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <header class="page-header">
+      <h1 class="page-title">Half-Life Containment Escape Room</h1>
+      <p class="page-lede">
+        Nuclear Chemistry Lab Review — Crack all five containment seals by analyzing constant decay rates, reading the Cesium-137 decay curve, and calculating decay time, half-life values, and remaining radioactive mass.
+      </p>
+    </header>
+
+    <!-- Command Telemetry Strip -->
+    <section class="command-grid" aria-label="Escape progress and override code">
+      <div class="panel seal-panel">
+        <div class="seal-header">
+          <p class="data-label">Containment Sequence</p>
+          <span class="seal-count" id="seal-progress-text">0 / 5 Seals Cleared</span>
+        </div>
+        <div class="seal-track" id="seal-track">
+          <button type="button" class="seal-node is-active" id="nav-seal-1" onclick="scrollToChamber(1)">
+            <span class="seal-node-num">SEAL 01</span>
+            <span class="seal-node-name">Decay Rate</span>
+          </button>
+          <button type="button" class="seal-node" id="nav-seal-2" onclick="scrollToChamber(2)" disabled>
+            <span class="seal-node-num">SEAL 02</span>
+            <span class="seal-node-name">Cs-137 Graph</span>
+          </button>
+          <button type="button" class="seal-node" id="nav-seal-3" onclick="scrollToChamber(3)" disabled>
+            <span class="seal-node-num">SEAL 03</span>
+            <span class="seal-node-name">Decay Time</span>
+          </button>
+          <button type="button" class="seal-node" id="nav-seal-4" onclick="scrollToChamber(4)" disabled>
+            <span class="seal-node-num">SEAL 04</span>
+            <span class="seal-node-name">Half-Life</span>
+          </button>
+          <button type="button" class="seal-node" id="nav-seal-5" onclick="scrollToChamber(5)" disabled>
+            <span class="seal-node-num">SEAL 05</span>
+            <span class="seal-node-name">Mass Left</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel override-panel">
+        <div class="seal-header">
+          <p class="data-label">Airlock Override Digits</p>
+          <span class="seal-count" id="attempts-text">Attempts: 0</span>
+        </div>
+        <div class="code-slots" aria-label="Collected override digits">
+          <div class="code-slot" id="slot-1">_</div>
+          <div class="code-slot" id="slot-2">_</div>
+          <div class="code-slot" id="slot-3">_</div>
+          <div class="code-slot" id="slot-4">_</div>
+          <div class="code-slot" id="slot-5">_</div>
+        </div>
+        <div class="toolbar-row">
+          <button type="button" class="btn btn-compact" id="teacher-mode-btn" onclick="toggleReviewMode()">
+            Review Mode: Off
+          </button>
+          <button type="button" class="btn btn-compact" id="reset-btn" onclick="handleReset(this)">
+            Reset Progress
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Formula & Concept Reference -->
+    <details class="reference-drawer">
+      <summary class="reference-summary">
+        <span>Lab Reference Sheet — Half-Life Relationships &amp; Formulas</span>
+        <span class="data-label">Toggle Reference</span>
+      </summary>
+      <div class="formula-grid">
+        <div class="formula-tile">
+          <span class="data-label">Number of Half-Lives (n)</span>
+          <span class="formula-expr">n = T / t½</span>
+          <p class="formula-desc">Divide total elapsed time (T) by the duration of one half-life (t½).</p>
+        </div>
+        <div class="formula-tile">
+          <span class="data-label">Total Decay Time (T)</span>
+          <span class="formula-expr">T = n × t½</span>
+          <p class="formula-desc">Count how many times the starting mass halves, then multiply by t½.</p>
+        </div>
+        <div class="formula-tile">
+          <span class="data-label">Half-Life Value (t½)</span>
+          <span class="formula-expr">t½ = T / n</span>
+          <p class="formula-desc">Divide total elapsed time (T) by the number of halving intervals (n).</p>
+        </div>
+        <div class="formula-tile">
+          <span class="data-label">Remaining Material (N)</span>
+          <span class="formula-expr">N = N₀ × (0.5)ⁿ</span>
+          <p class="formula-desc">Halve the initial sample mass (N₀) sequentially for each half-life (n).</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- Five Escape Chambers -->
+    <section class="chambers-stack" aria-label="Escape room challenges">
+
+      <!-- CHAMBER 1 -->
+      <article class="chamber-card is-active" id="chamber-1">
+        <div class="chamber-head">
+          <div class="chamber-title-group">
+            <p class="data-label">Chamber 01 · Definition &amp; Decay Stability</p>
+            <h2 class="chamber-title">Verify the Constant Decay Protocol</h2>
+          </div>
+          <span class="status-chip chip-active" id="badge-1">Active Seal</span>
+        </div>
+
+        <p class="chamber-prompt">
+          Complete the containment definition from the nuclear briefing:
+          <em>“Each radioisotope has its own characteristic <strong>[ Blank 1 ]</strong>, or the amount of time needed for half of the nuclei in a sample to decay. The decay rate is constant; <strong>[ Blank 2 ]</strong> can make the process faster or slower.”</em>
+        </p>
+
+        <div class="chamber-body" id="body-1">
+          <div class="well">
+            <p class="data-label">Environmental Stress Test Bench</p>
+            <p class="chamber-prompt" style="font-size: var(--label-size); color: var(--on-surface-variant);">
+              Apply extreme lab conditions to a radioisotope sample and observe whether the half-life changes.
+            </p>
+            <div class="stress-buttons">
+              <button type="button" class="stress-btn" id="stress-heat" onclick="runStressTest('heat')">Heat to 1,200 °C</button>
+              <button type="button" class="stress-btn" id="stress-pressure" onclick="runStressTest('pressure')">Compress to 500 atm</button>
+              <button type="button" class="stress-btn" id="stress-catalyst" onclick="runStressTest('catalyst')">Add Chemical Catalyst</button>
+            </div>
+            <div class="metric-row">
+              <div class="metric-tile">
+                <span class="data-label">Applied Condition</span>
+                <span class="metric-value" id="stress-condition" style="font-size: var(--subhead-size);">Baseline (25 °C)</span>
+                <span class="metric-delta" id="stress-note">Nuclear forces unaffected</span>
+              </div>
+              <div class="metric-tile">
+                <span class="data-label">Observed Half-Life</span>
+                <span class="metric-value" id="stress-rate">100% Constant</span>
+                <span class="metric-delta">0.0% rate shift</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lock-form">
+            <div class="field-group">
+              <label class="field-label" for="c1-blank1">Blank 1 — Time for half of nuclei to decay</label>
+              <select class="select-input" id="c1-blank1">
+                <option value="">Select term…</option>
+                <option value="atomic-mass">atomic mass</option>
+                <option value="half-life">half-life</option>
+                <option value="mass-number">mass number</option>
+                <option value="ionization-energy">ionization energy</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="c1-blank2">Blank 2 — What changes the decay rate?</label>
+              <select class="select-input" id="c1-blank2">
+                <option value="">Select factor…</option>
+                <option value="high-heat">extreme heating</option>
+                <option value="chemical-bonding">chemical bonding</option>
+                <option value="high-pressure">high pressure</option>
+                <option value="nothing">nothing</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-compact" onclick="toggleHint(1)">Show Hint</button>
+              <button type="button" class="btn btn-primary" onclick="checkChamber1()">Unlock Seal 01</button>
+            </div>
+            <div class="feedback-box" id="feedback-1" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAMBER 2 -->
+      <article class="chamber-card is-locked" id="chamber-2">
+        <div class="chamber-head">
+          <div class="chamber-title-group">
+            <p class="data-label">Chamber 02 · Decay Graph Interpretation</p>
+            <h2 class="chamber-title">Read the Cesium-137 Telemetry Curve</h2>
+          </div>
+          <span class="status-chip chip-locked" id="badge-2">Locked</span>
+        </div>
+
+        <div class="locked-notice" id="lock-notice-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Complete Chamber 01 (or toggle Review Mode) to access the Cesium-137 Decay Graph.</span>
+        </div>
+
+        <div id="content-2" hidden>
+          <p class="chamber-prompt">
+            According to the Cesium-137 decay graph (starting at <strong>100% / 100 g</strong>):
+            <strong>(1)</strong> What is the half-life of Cesium-137?
+            <strong>(2)</strong> About how much of the Cesium-137 is left after four half-lives?
+          </p>
+
+          <div class="chamber-body" style="margin-top: var(--space-md);">
+            <div class="well chart-shell">
+              <div class="seal-header">
+                <p class="data-label">Cesium-137 Decay Curve (0–150 Years)</p>
+                <span class="seal-count" id="cs-probe-readout">Click a half-life step below</span>
+              </div>
+
+              <svg id="cs-chart" class="chart-svg" viewBox="0 0 560 280" role="img" aria-label="Cesium-137 radioactive decay curve from 100 percent at 0 years down to 3.125 percent at 150 years">
+                <!-- Gridlines -->
+                <line x1="60" y1="30" x2="520" y2="30" stroke="var(--outline-variant)" stroke-width="1" />
+                <line x1="60" y1="80" x2="520" y2="80" stroke="var(--outline-variant)" stroke-width="1" />
+                <line x1="60" y1="130" x2="520" y2="130" stroke="var(--outline-variant)" stroke-width="1" />
+                <line x1="60" y1="180" x2="520" y2="180" stroke="var(--outline-variant)" stroke-width="1" />
+                <line x1="60" y1="230" x2="520" y2="230" stroke="var(--outline)" stroke-width="1.5" />
+                <line x1="60" y1="30" x2="60" y2="230" stroke="var(--outline)" stroke-width="1.5" />
+
+                <!-- Vertical time gridlines (0, 30, 60, 90, 120, 150) -->
+                <line x1="152" y1="30" x2="152" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="244" y1="30" x2="244" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="336" y1="30" x2="336" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="428" y1="30" x2="428" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+                <line x1="520" y1="30" x2="520" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+
+                <!-- Y-axis ticks -->
+                <text x="50" y="34" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">100%</text>
+                <text x="50" y="84" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">75%</text>
+                <text x="50" y="134" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">50%</text>
+                <text x="50" y="184" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">25%</text>
+                <text x="50" y="234" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">0%</text>
+
+                <!-- X-axis ticks -->
+                <text x="60" y="250" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">0 yr</text>
+                <text x="152" y="250" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">30 yr</text>
+                <text x="244" y="250" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">60 yr</text>
+                <text x="336" y="250" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">90 yr</text>
+                <text x="428" y="250" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">120 yr</text>
+                <text x="520" y="250" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">150 yr</text>
+                <text x="290" y="272" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">TIME ELAPSED (YEARS)</text>
+
+                <!-- Smooth exponential decay area & curve -->
+                <path id="cs-area-path" fill="var(--chart-area)" stroke="none"></path>
+                <path id="cs-curve-path" fill="none" stroke="var(--data-1)" stroke-width="2.5" stroke-linecap="round"></path>
+
+                <!-- Active crosshair lines -->
+                <line id="cs-cross-x" x1="60" y1="30" x2="60" y2="230" stroke="var(--data-3)" stroke-width="1.5" stroke-dasharray="4 3" visibility="hidden" />
+                <line id="cs-cross-y" x1="60" y1="30" x2="60" y2="30" stroke="var(--data-3)" stroke-width="1.5" stroke-dasharray="4 3" visibility="hidden" />
+
+                <!-- Clickable half-life nodes -->
+                <g id="cs-nodes"></g>
+              </svg>
+
+              <div class="probe-row" role="group" aria-label="Inspect half-life points on Cesium-137 graph">
+                <button type="button" class="probe-btn is-active" id="probe-0" onclick="inspectCesiumPoint(0)">0 t½ (0 yr)</button>
+                <button type="button" class="probe-btn" id="probe-1" onclick="inspectCesiumPoint(1)">1 t½</button>
+                <button type="button" class="probe-btn" id="probe-2" onclick="inspectCesiumPoint(2)">2 t½</button>
+                <button type="button" class="probe-btn" id="probe-3" onclick="inspectCesiumPoint(3)">3 t½</button>
+                <button type="button" class="probe-btn" id="probe-4" onclick="inspectCesiumPoint(4)">4 t½</button>
+                <button type="button" class="probe-btn" id="probe-5" onclick="inspectCesiumPoint(5)">5 t½</button>
+              </div>
+            </div>
+
+            <div class="lock-form">
+              <div class="field-group">
+                <label class="field-label" for="c2-halflife">1. Half-life of Cesium-137 (years)</label>
+                <input type="number" step="any" class="text-input" id="c2-halflife" placeholder="e.g. 30">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="c2-remaining">2. Amount left after 4 half-lives (% or g out of 100 g)</label>
+                <input type="text" class="text-input" id="c2-remaining" placeholder="e.g. 6.25">
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-compact" onclick="toggleHint(2)">Show Hint</button>
+                <button type="button" class="btn btn-primary" onclick="checkChamber2()">Unlock Seal 02</button>
+              </div>
+              <div class="feedback-box" id="feedback-2" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAMBER 3 -->
+      <article class="chamber-card is-locked" id="chamber-3">
+        <div class="chamber-head">
+          <div class="chamber-title-group">
+            <p class="data-label">Chamber 03 · Total Decay Time Calculation</p>
+            <h2 class="chamber-title">Chronometer Sequencing</h2>
+          </div>
+          <span class="status-chip chip-locked" id="badge-3">Locked</span>
+        </div>
+
+        <div class="locked-notice" id="lock-notice-3">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Complete Chamber 02 (or toggle Review Mode) to unlock the Decay Time Sequencer.</span>
+        </div>
+
+        <div id="content-3" hidden>
+          <p class="chamber-prompt">
+            The half-life of a certain radioactive isotope is <strong>40 days</strong>. If you begin with <strong>40 g</strong> of this radioactive isotope, <em>how long will it take</em> to decay to <strong>1.25 g</strong>?
+          </p>
+
+          <div class="chamber-body" style="margin-top: var(--space-md);">
+            <div class="well">
+              <div class="seal-header">
+                <p class="data-label">Halving Step Sequencer (Target: 1.25 g)</p>
+                <span class="seal-count">t½ = 40 days</span>
+              </div>
+
+              <div class="metric-row">
+                <div class="metric-tile">
+                  <span class="data-label">Current Mass</span>
+                  <span class="metric-value" id="c3-mass-display">40 g</span>
+                  <span class="metric-delta" id="c3-target-status">Start sample</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="data-label">Half-Lives Stepped</span>
+                  <span class="metric-value" id="c3-steps-display">0</span>
+                  <span class="metric-delta" id="c3-time-note">0 days elapsed</span>
+                </div>
+              </div>
+
+              <div class="mass-bar-track" aria-hidden="true">
+                <div class="mass-bar-fill" id="c3-mass-bar" style="width: 100%;"></div>
+              </div>
+
+              <div class="step-history" id="c3-history">
+                <span class="step-pill is-latest">0 t½: 40 g</span>
+              </div>
+
+              <div class="toolbar-row">
+                <button type="button" class="btn btn-primary" id="c3-step-btn" onclick="stepChamber3()">Apply 1 Half-Life (÷ 2)</button>
+                <button type="button" class="btn btn-compact" onclick="resetChamber3Stepper()">Restart Steps</button>
+              </div>
+            </div>
+
+            <div class="lock-form">
+              <div class="field-group">
+                <label class="field-label" for="c3-answer">Total decay time to reach 1.25 g (days)</label>
+                <div class="field-row">
+                  <input type="number" step="any" class="text-input" id="c3-answer" placeholder="Enter days">
+                  <button type="button" class="btn btn-primary" onclick="checkChamber3()">Unlock Seal 03</button>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-compact" onclick="toggleHint(3)">Show Hint</button>
+              </div>
+              <div class="feedback-box" id="feedback-3" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAMBER 4 -->
+      <article class="chamber-card is-locked" id="chamber-4">
+        <div class="chamber-head">
+          <div class="chamber-title-group">
+            <p class="data-label">Chamber 04 · Determining Half-Life</p>
+            <h2 class="chamber-title">Isolate the Isotope’s Half-Life</h2>
+          </div>
+          <span class="status-chip chip-locked" id="badge-4">Locked</span>
+        </div>
+
+        <div class="locked-notice" id="lock-notice-4">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Complete Chamber 03 (or toggle Review Mode) to unlock the Half-Life Analyzer.</span>
+        </div>
+
+        <div id="content-4" hidden>
+          <p class="chamber-prompt">
+            <em>What is the half-life</em> of a radioactive isotope if a <strong>1000 g</strong> sample decays to <strong>62.5 g</strong> in <strong>36 minutes</strong>?
+          </p>
+
+          <div class="chamber-body" style="margin-top: var(--space-md);">
+            <div class="well">
+              <div class="seal-header">
+                <p class="data-label">Mass Divider &amp; Time Splitter (Target: 62.5 g)</p>
+                <span class="seal-count">Total Time = 36 min</span>
+              </div>
+
+              <div class="metric-row">
+                <div class="metric-tile">
+                  <span class="data-label">Remaining Sample</span>
+                  <span class="metric-value" id="c4-mass-display">1000 g</span>
+                  <span class="metric-delta" id="c4-target-status">Start sample</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="data-label">Half-Lives (n)</span>
+                  <span class="metric-value" id="c4-steps-display">0</span>
+                  <span class="metric-delta" id="c4-interval-note">Step down to 62.5 g</span>
+                </div>
+              </div>
+
+              <div class="mass-bar-track" aria-hidden="true">
+                <div class="mass-bar-fill" id="c4-mass-bar" style="width: 100%;"></div>
+              </div>
+
+              <div class="step-history" id="c4-history">
+                <span class="step-pill is-latest">0 t½: 1000 g</span>
+              </div>
+
+              <div class="toolbar-row">
+                <button type="button" class="btn btn-primary" id="c4-step-btn" onclick="stepChamber4()">Halve Sample (÷ 2)</button>
+                <button type="button" class="btn btn-compact" onclick="resetChamber4Stepper()">Restart Steps</button>
+              </div>
+            </div>
+
+            <div class="lock-form">
+              <div class="field-group">
+                <label class="field-label" for="c4-answer">Calculated half-life (minutes)</label>
+                <div class="field-row">
+                  <input type="number" step="any" class="text-input" id="c4-answer" placeholder="Enter minutes">
+                  <button type="button" class="btn btn-primary" onclick="checkChamber4()">Unlock Seal 04</button>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-compact" onclick="toggleHint(4)">Show Hint</button>
+              </div>
+              <div class="feedback-box" id="feedback-4" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAMBER 5 -->
+      <article class="chamber-card is-locked" id="chamber-5">
+        <div class="chamber-head">
+          <div class="chamber-title-group">
+            <p class="data-label">Chamber 05 · Remaining Material Over Time</p>
+            <h2 class="chamber-title">Final Decay Projection</h2>
+          </div>
+          <span class="status-chip chip-locked" id="badge-5">Locked</span>
+        </div>
+
+        <div class="locked-notice" id="lock-notice-5">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Complete Chamber 04 (or toggle Review Mode) to unlock the Final Decay Projection.</span>
+        </div>
+
+        <div id="content-5" hidden>
+          <p class="chamber-prompt">
+            The half-life of a certain radioactive isotope is <strong>2 hours</strong>. If you begin with <strong>16 g</strong> of this radioactive isotope, <em>how much will be left</em> after <strong>10 hours</strong>?
+          </p>
+
+          <div class="chamber-body" style="margin-top: var(--space-md);">
+            <div class="well">
+              <div class="seal-header">
+                <p class="data-label">Elapsed Clock &amp; Mass Tracker (Target: 10 hours)</p>
+                <span class="seal-count">t½ = 2 hours</span>
+              </div>
+
+              <div class="metric-row">
+                <div class="metric-tile">
+                  <span class="data-label">Elapsed Time</span>
+                  <span class="metric-value" id="c5-time-display">0 hr</span>
+                  <span class="metric-delta" id="c5-steps-note">0 half-lives</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="data-label">Material Remaining</span>
+                  <span class="metric-value" id="c5-mass-display">16 g</span>
+                  <span class="metric-delta" id="c5-target-status">Advance clock to 10 hr</span>
+                </div>
+              </div>
+
+              <div class="mass-bar-track" aria-hidden="true">
+                <div class="mass-bar-fill" id="c5-mass-bar" style="width: 100%;"></div>
+              </div>
+
+              <div class="step-history" id="c5-history">
+                <span class="step-pill is-latest">0 hr: 16 g</span>
+              </div>
+
+              <div class="toolbar-row">
+                <button type="button" class="btn btn-primary" id="c5-step-btn" onclick="stepChamber5()">Advance +2 Hours (÷ 2)</button>
+                <button type="button" class="btn btn-compact" onclick="resetChamber5Stepper()">Restart Clock</button>
+              </div>
+            </div>
+
+            <div class="lock-form">
+              <div class="field-group">
+                <label class="field-label" for="c5-answer">Remaining mass after 10 hours (grams)</label>
+                <div class="field-row">
+                  <input type="text" class="text-input" id="c5-answer" placeholder="Enter grams (e.g. 0.5)">
+                  <button type="button" class="btn btn-primary" onclick="checkChamber5()">Unlock Seal 05</button>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-compact" onclick="toggleHint(5)">Show Hint</button>
+              </div>
+              <div class="feedback-box" id="feedback-5" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Final Airlock Console & Victory Summary -->
+    <section class="panel airlock-panel" id="airlock-panel" aria-label="Final airlock override">
+      <div class="chamber-head">
+        <div class="chamber-title-group">
+          <p class="data-label">Final Containment Airlock</p>
+          <h2 class="chamber-title" id="airlock-title">Enter 5-Digit Override Code</h2>
+        </div>
+        <span class="status-chip chip-locked" id="airlock-badge">5 Seals Required</span>
+      </div>
+
+      <p class="chamber-prompt" id="airlock-desc">
+        Clear Chambers 01 through 05 to collect all five digits in the Airlock Override display, then enter the 5-digit sequence below to open the containment doors.
+      </p>
+
+      <div class="airlock-entry" id="airlock-form">
+        <div class="field-group">
+          <label class="field-label" for="final-code-input">5-Digit Containment Override Code</label>
+          <input type="text" inputmode="numeric" maxlength="5" class="text-input" id="final-code-input" placeholder="5 digits">
+        </div>
+        <button type="button" class="btn btn-primary" id="escape-btn" onclick="verifyFinalEscape()" disabled>
+          Engage Override
+        </button>
+      </div>
+      <div class="feedback-box" id="feedback-final" role="status" aria-live="polite"></div>
+
+      <!-- Post-Escape Solution Matrix & Export -->
+      <div id="victory-summary" hidden>
+        <div class="summary-table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Seal</th>
+                <th>Review Concept</th>
+                <th>Key Work</th>
+                <th>Verified Answer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">01</td>
+                <td>Half-life definition &amp; decay rate</td>
+                <td>Half-life = time for half of nuclei to decay; external conditions cannot alter nuclear decay</td>
+                <td class="num">half-life / nothing</td>
+              </tr>
+              <tr>
+                <td class="num">02</td>
+                <td>Cesium-137 decay graph</td>
+                <td>50% at 30 yr; after 4 half-lives (120 yr): (1/2)⁴ = 1/16</td>
+                <td class="num">30 yr / 6.25%</td>
+              </tr>
+              <tr>
+                <td class="num">03</td>
+                <td>Total decay time (40 g → 1.25 g)</td>
+                <td>5 halving steps × 40 days per half-life</td>
+                <td class="num">200 days</td>
+              </tr>
+              <tr>
+                <td class="num">04</td>
+                <td>Finding half-life (1000 g → 62.5 g in 36 min)</td>
+                <td>4 halving steps; t½ = 36 min ÷ 4</td>
+                <td class="num">9 minutes</td>
+              </tr>
+              <tr>
+                <td class="num">05</td>
+                <td>Remaining mass (16 g, t½ = 2 hr, T = 10 hr)</td>
+                <td>n = 10 ÷ 2 = 5 half-lives; 16 g × (0.5)⁵</td>
+                <td class="num">0.5 g</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="toolbar-row" style="margin-top: var(--space-md);">
+          <button type="button" class="btn btn-primary" onclick="exportLabReport()">
+            Download Lab Review Summary (.txt)
+          </button>
+          <span class="data-label" id="completion-stats"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Half-Life Sandbox Simulator (for extra practice) -->
+    <details class="reference-drawer" id="sandbox-drawer">
+      <summary class="reference-summary">
+        <span>Half-Life Decay Curve Explorer — Practice Custom Isotopes</span>
+        <span class="data-label">Interactive Simulator</span>
+      </summary>
+      <div class="sandbox-grid">
+        <div class="well">
+          <p class="data-label">Isotope Presets</p>
+          <div class="preset-row">
+            <button type="button" class="probe-btn" onclick="loadSandboxPreset(100, 30, 120)">Cesium-137 (30 yr)</button>
+            <button type="button" class="probe-btn" onclick="loadSandboxPreset(40, 40, 200)">Worksheet Q3 (40 d)</button>
+            <button type="button" class="probe-btn" onclick="loadSandboxPreset(1000, 9, 36)">Worksheet Q4 (9 min)</button>
+            <button type="button" class="probe-btn" onclick="loadSandboxPreset(16, 2, 10)">Worksheet Q5 (2 hr)</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sb-n0-num">Initial Mass N₀ (grams)</label>
+            <div class="input-pair">
+              <input type="range" id="sb-n0-slider" min="1" max="1000" step="1" value="100" oninput="syncSandboxN0FromSlider(this.value)">
+              <input type="number" id="sb-n0-num" class="text-input" min="1" max="10000" step="any" value="100" oninput="syncSandboxN0FromNum(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sb-hl-num">Half-Life t½ (time units)</label>
+            <div class="input-pair">
+              <input type="range" id="sb-hl-slider" min="1" max="100" step="1" value="30" oninput="syncSandboxHLFromSlider(this.value)">
+              <input type="number" id="sb-hl-num" class="text-input" min="0.5" max="10000" step="any" value="30" oninput="syncSandboxHLFromNum(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sb-t-num">Elapsed Time T (time units)</label>
+            <div class="input-pair">
+              <input type="range" id="sb-t-slider" min="0" max="500" step="1" value="120" oninput="syncSandboxTFromSlider(this.value)">
+              <input type="number" id="sb-t-num" class="text-input" min="0" max="50000" step="any" value="120" oninput="syncSandboxTFromNum(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="well">
+          <div class="metric-row">
+            <div class="metric-tile">
+              <span class="data-label">Half-Lives (n = T / t½)</span>
+              <span class="metric-value" id="sb-out-n">4.00</span>
+            </div>
+            <div class="metric-tile">
+              <span class="data-label">Remaining Mass (N)</span>
+              <span class="metric-value" id="sb-out-mass" style="color: var(--tertiary);">6.25 g</span>
+            </div>
+            <div class="metric-tile">
+              <span class="data-label">Percent Left</span>
+              <span class="metric-value" id="sb-out-pct">6.25%</span>
+            </div>
+          </div>
+          <svg id="sb-chart" class="chart-svg" style="min-height: 240px;" viewBox="0 0 540 240" role="img" aria-label="Custom exponential decay curve"></svg>
+        </div>
+      </div>
+    </details>
+
+    <footer class="source-footer">
+      <span>Grounded in Nuclear Chemistry classroom worksheets: Half-Life Calculations, Isotopes, and Nuclear Decay Equations.</span>
+      <span>High School Physical Science · Half-Life Escape Review</span>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = `half_life_escape_room_v1`;
+
+    const CODE_DIGITS = {
+      1: `4`,
+      2: `3`,
+      3: `2`,
+      4: `9`,
+      5: `5`
+    };
+    const MASTER_CODE = `43295`;
+
+    const CS_POINTS = [
+      { n: 0, years: 0, pct: 100 },
+      { n: 1, years: 30, pct: 50 },
+      { n: 2, years: 60, pct: 25 },
+      { n: 3, years: 90, pct: 12.5 },
+      { n: 4, years: 120, pct: 6.25 },
+      { n: 5, years: 150, pct: 3.125 }
+    ];
+
+    const HINTS = {
+      1: `Hint: Half-life is the characteristic time for half of a sample’s nuclei to decay. Because nuclear decay happens inside the nucleus, temperature, pressure, and catalysts have zero effect.`,
+      2: `Hint: Find 50% on the vertical axis and trace over to the curve to read the half-life in years. For 4 half-lives, halve 100% four times: 100 → 50 → 25 → 12.5 → ?`,
+      3: `Hint: Click "Apply 1 Half-Life" until the sample reaches 1.25 g. Count how many half-lives passed (n), then multiply n × 40 days.`,
+      4: `Hint: Click "Halve Sample" from 1000 g until you reach 62.5 g. Count how many half-lives occurred (n), then divide 36 minutes by n.`,
+      5: `Hint: Advance the clock in 2-hour jumps until 10 hours have passed. That is 5 half-lives—divide 16 g by 2 five times.`
+    };
+
+    let appState = {
+      cleared: { 1: false, 2: false, 3: false, 4: false, 5: false },
+      escaped: false,
+      reviewMode: false,
+      attempts: 0,
+      c1Blank1: ``,
+      c1Blank2: ``,
+      c2Halflife: ``,
+      c2Remaining: ``,
+      c3Answer: ``,
+      c4Answer: ``,
+      c5Answer: ``,
+      csProbeIndex: 0,
+      c3Steps: 0,
+      c4Steps: 0,
+      c5Steps: 0
+    };
+
+    function formatMass(val) {
+      const rounded = Math.round(val * 10000) / 10000;
+      return String(rounded);
+    }
+
+    async function saveState() {
+      appState.c1Blank1 = (document.getElementById(`c1-blank1`) || {}).value || ``;
+      appState.c1Blank2 = (document.getElementById(`c1-blank2`) || {}).value || ``;
+      appState.c2Halflife = (document.getElementById(`c2-halflife`) || {}).value || ``;
+      appState.c2Remaining = (document.getElementById(`c2-remaining`) || {}).value || ``;
+      appState.c3Answer = (document.getElementById(`c3-answer`) || {}).value || ``;
+      appState.c4Answer = (document.getElementById(`c4-answer`) || {}).value || ``;
+      appState.c5Answer = (document.getElementById(`c5-answer`) || {}).value || ``;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          return;
+        } catch (err) {
+          // Fall through to localStorage
+        }
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignore storage quota or privacy mode restrictions
+      }
+    }
+
+    function showFeedback(chamberNum, type, message) {
+      const id = chamberNum === `final` ? `feedback-final` : `feedback-` + chamberNum;
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.className = `feedback-box is-visible is-` + type;
+      box.textContent = message;
+    }
+
+    function clearFeedback(chamberNum) {
+      const id = chamberNum === `final` ? `feedback-final` : `feedback-` + chamberNum;
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.className = `feedback-box`;
+      box.textContent = ``;
+    }
+
+    function toggleHint(chamberNum) {
+      const hintText = HINTS[chamberNum];
+      if (!hintText) return;
+      showFeedback(chamberNum, `hint`, hintText);
+    }
+
+    function isChamberAccessible(num) {
+      if (num === 1) return true;
+      if (appState.reviewMode) return true;
+      return Boolean(appState.cleared[num - 1]);
+    }
+
+    function updateProgressUI() {
+      let clearedCount = 0;
+      for (let i = 1; i <= 5; i++) {
+        if (appState.cleared[i]) clearedCount++;
+      }
+
+      const progressEl = document.getElementById(`seal-progress-text`);
+      if (progressEl) progressEl.textContent = `${clearedCount} / 5 Seals Cleared`;
+
+      const attemptsEl = document.getElementById(`attempts-text`);
+      if (attemptsEl) attemptsEl.textContent = `Attempts: ${appState.attempts}`;
+
+      const reviewBtn = document.getElementById(`teacher-mode-btn`);
+      if (reviewBtn) {
+        reviewBtn.textContent = appState.reviewMode ? `Review Mode: On` : `Review Mode: Off`;
+      }
+
+      for (let i = 1; i <= 5; i++) {
+        const slot = document.getElementById(`slot-` + i);
+        if (slot) {
+          if (appState.cleared[i]) {
+            slot.textContent = CODE_DIGITS[i];
+            slot.classList.add(`is-filled`);
+          } else {
+            slot.textContent = `_`;
+            slot.classList.remove(`is-filled`);
+          }
+        }
+
+        const navBtn = document.getElementById(`nav-seal-` + i);
+        const card = document.getElementById(`chamber-` + i);
+        const badge = document.getElementById(`badge-` + i);
+        const accessible = isChamberAccessible(i);
+        const cleared = Boolean(appState.cleared[i]);
+
+        if (navBtn) {
+          navBtn.disabled = !accessible;
+          navBtn.classList.remove(`is-active`, `is-cleared`);
+          if (cleared) navBtn.classList.add(`is-cleared`);
+          else if (accessible) navBtn.classList.add(`is-active`);
+        }
+
+        if (card) {
+          card.classList.remove(`is-active`, `is-cleared`, `is-locked`);
+          if (cleared) card.classList.add(`is-cleared`);
+          else if (accessible) card.classList.add(`is-active`);
+          else card.classList.add(`is-locked`);
+        }
+
+        if (badge) {
+          badge.className = `status-chip`;
+          if (cleared) {
+            badge.classList.add(`chip-cleared`);
+            badge.textContent = `Cleared · Digit ${CODE_DIGITS[i]}`;
+          } else if (accessible) {
+            badge.classList.add(`chip-active`);
+            badge.textContent = `Active Seal`;
+          } else {
+            badge.classList.add(`chip-locked`);
+            badge.textContent = `Locked`;
+          }
+        }
+
+        if (i >= 2) {
+          const notice = document.getElementById(`lock-notice-` + i);
+          const content = document.getElementById(`content-` + i);
+          if (notice) notice.hidden = accessible;
+          if (content) content.hidden = !accessible;
+        }
+      }
+
+      const allCleared = clearedCount === 5;
+      const airlockPanel = document.getElementById(`airlock-panel`);
+      const airlockBadge = document.getElementById(`airlock-badge`);
+      const escapeBtn = document.getElementById(`escape-btn`);
+      const victorySummary = document.getElementById(`victory-summary`);
+      const airlockTitle = document.getElementById(`airlock-title`);
+      const airlockDesc = document.getElementById(`airlock-desc`);
+      const statsEl = document.getElementById(`completion-stats`);
+
+      if (escapeBtn) escapeBtn.disabled = !allCleared;
+
+      if (airlockBadge) {
+        airlockBadge.className = `status-chip`;
+        if (appState.escaped) {
+          airlockBadge.classList.add(`chip-cleared`);
+          airlockBadge.textContent = `Airlock Open`;
+        } else if (allCleared) {
+          airlockBadge.classList.add(`chip-active`);
+          airlockBadge.textContent = `Ready for Override`;
+        } else {
+          airlockBadge.classList.add(`chip-locked`);
+          airlockBadge.textContent = `${clearedCount} / 5 Seals Cleared`;
+        }
+      }
+
+      if (airlockPanel) {
+        if (appState.escaped) airlockPanel.classList.add(`is-escaped`);
+        else airlockPanel.classList.remove(`is-escaped`);
+      }
+
+      if (victorySummary) victorySummary.hidden = !appState.escaped;
+
+      if (appState.escaped) {
+        if (airlockTitle) airlockTitle.textContent = `Containment Escaped — Override Accepted`;
+        if (airlockDesc) airlockDesc.textContent = `All five Half-Life containment seals are verified and the nuclear chemistry review is complete.`;
+        if (statsEl) statsEl.textContent = `Completed in ${appState.attempts} check attempts`;
+      } else {
+        if (airlockTitle) airlockTitle.textContent = `Enter 5-Digit Override Code`;
+        if (airlockDesc) airlockDesc.textContent = allCleared
+          ? `All five override digits (${CODE_DIGITS[1]}${CODE_DIGITS[2]}${CODE_DIGITS[3]}${CODE_DIGITS[4]}${CODE_DIGITS[5]}) are ready. Enter the 5-digit sequence below to open the airlock.`
+          : `Clear Chambers 01 through 05 to collect all five digits in the Airlock Override display, then enter the 5-digit sequence below to open the containment doors.`;
+      }
+    }
+
+    function scrollToChamber(num) {
+      const el = document.getElementById(`chamber-` + num);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function toggleReviewMode() {
+      appState.reviewMode = !appState.reviewMode;
+      updateProgressUI();
+      saveState();
+    }
+
+    function handleReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-armed`);
+        btn.textContent = `Confirm Reset?`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      btn.textContent = `Reset Progress`;
+
+      appState = {
+        cleared: { 1: false, 2: false, 3: false, 4: false, 5: false },
+        escaped: false,
+        reviewMode: false,
+        attempts: 0,
+        c1Blank1: ``,
+        c1Blank2: ``,
+        c2Halflife: ``,
+        c2Remaining: ``,
+        c3Answer: ``,
+        c4Answer: ``,
+        c5Answer: ``,
+        csProbeIndex: 0,
+        c3Steps: 0,
+        c4Steps: 0,
+        c5Steps: 0
+      };
+
+      const idsToClear = [
+        `c1-blank1`, `c1-blank2`, `c2-halflife`, `c2-remaining`,
+        `c3-answer`, `c4-answer`, `c5-answer`, `final-code-input`
+      ];
+      for (let i = 0; i < idsToClear.length; i++) {
+        const inp = document.getElementById(idsToClear[i]);
+        if (inp) {
+          inp.value = ``;
+          inp.classList.remove(`is-error`, `is-valid`);
+        }
+      }
+
+      for (let i = 1; i <= 5; i++) clearFeedback(i);
+      clearFeedback(`final`);
+
+      inspectCesiumPoint(0);
+      renderChamber3Stepper();
+      renderChamber4Stepper();
+      renderChamber5Stepper();
+      updateProgressUI();
+      saveState();
+    }
+
+    /* Chamber 1 */
+    function runStressTest(mode) {
+      const condEl = document.getElementById(`stress-condition`);
+      const noteEl = document.getElementById(`stress-note`);
+      const btns = [`heat`, `pressure`, `catalyst`];
+      for (let i = 0; i < btns.length; i++) {
+        const b = document.getElementById(`stress-` + btns[i]);
+        if (b) {
+          if (btns[i] === mode) b.classList.add(`is-selected`);
+          else b.classList.remove(`is-selected`);
+        }
+      }
+
+      if (mode === `heat`) {
+        if (condEl) condEl.textContent = `1,200 °C Furnace`;
+        if (noteEl) noteEl.textContent = `Thermal kinetic energy cannot alter the nucleus`;
+      } else if (mode === `pressure`) {
+        if (condEl) condEl.textContent = `500 atm Chamber`;
+        if (noteEl) noteEl.textContent = `External pressure cannot change decay probability`;
+      } else if (mode === `catalyst`) {
+        if (condEl) condEl.textContent = `Strong Acid Catalyst`;
+        if (noteEl) noteEl.textContent = `Chemical bonds involve electrons, not nuclear decay`;
+      }
+    }
+
+    function checkChamber1() {
+      const b1 = document.getElementById(`c1-blank1`);
+      const b2 = document.getElementById(`c1-blank2`);
+      if (!b1 || !b2) return;
+
+      appState.attempts++;
+      b1.classList.remove(`is-error`, `is-valid`);
+      b2.classList.remove(`is-error`, `is-valid`);
+
+      const ok1 = b1.value === `half-life`;
+      const ok2 = b2.value === `nothing`;
+
+      if (!b1.value || !b2.value) {
+        if (!b1.value) b1.classList.add(`is-error`);
+        if (!b2.value) b2.classList.add(`is-error`);
+        showFeedback(1, `error`, `Select an answer for both Blank 1 and Blank 2 before checking.`);
+        updateProgressUI();
+        saveState();
+        return;
+      }
+
+      if (ok1 && ok2) {
+        b1.classList.add(`is-valid`);
+        b2.classList.add(`is-valid`);
+        appState.cleared[1] = true;
+        showFeedback(1, `success`, `Seal 01 cleared! Each radioisotope has its own characteristic half-life, and nothing can speed up or slow down its nuclear decay rate. Override Digit: ${CODE_DIGITS[1]}.`);
+      } else {
+        if (!ok1) b1.classList.add(`is-error`);
+        else b1.classList.add(`is-valid`);
+        if (!ok2) b2.classList.add(`is-error`);
+        else b2.classList.add(`is-valid`);
+        showFeedback(1, `error`, `Not quite. Test the environmental stress bench on the left to verify whether any outside condition alters the half-life.`);
+      }
+
+      updateProgressUI();
+      saveState();
+    }
+
+    /* Chamber 2: Cesium-137 Graph */
+    function csX(years) {
+      return 60 + (years / 150) * 460;
+    }
+    function csY(pct) {
+      return 230 - (pct / 100) * 200;
+    }
+
+    function buildCesiumChart() {
+      const curvePath = document.getElementById(`cs-curve-path`);
+      const areaPath = document.getElementById(`cs-area-path`);
+      const nodesGroup = document.getElementById(`cs-nodes`);
+      if (!curvePath || !areaPath || !nodesGroup) return;
+
+      let dCurve = ``;
+      let dArea = `M ${csX(0).toFixed(1)} ${csY(0).toFixed(1)} `;
+      const samples = 60;
+      for (let i = 0; i <= samples; i++) {
+        const yr = (150 * i) / samples;
+        const pct = 100 * Math.pow(0.5, yr / 30);
+        const x = csX(yr).toFixed(1);
+        const y = csY(pct).toFixed(1);
+        dCurve += (i === 0 ? `M ` : ` L `) + `${x} ${y}`;
+        dArea += ` L ${x} ${y}`;
+      }
+      dArea += ` L ${csX(150).toFixed(1)} ${csY(0).toFixed(1)} Z`;
+
+      curvePath.setAttribute(`d`, dCurve);
+      areaPath.setAttribute(`d`, dArea);
+
+      let nodesHtml = ``;
+      for (let i = 0; i < CS_POINTS.length; i++) {
+        const pt = CS_POINTS[i];
+        const cx = csX(pt.years).toFixed(1);
+        const cy = csY(pt.pct).toFixed(1);
+        nodesHtml += `<circle id="cs-dot-${i}" cx="${cx}" cy="${cy}" r="6" fill="var(--background)" stroke="var(--data-1)" stroke-width="2.5" style="cursor:pointer;" onclick="inspectCesiumPoint(${i})" />`;
+      }
+      nodesGroup.innerHTML = nodesHtml;
+    }
+
+    function inspectCesiumPoint(index) {
+      const pt = CS_POINTS[index];
+      if (!pt) return;
+      appState.csProbeIndex = index;
+
+      const readout = document.getElementById(`cs-probe-readout`);
+      if (readout) {
+        readout.textContent = `${pt.n} t½ · ${pt.years} yr → ${pt.pct}% left`;
+      }
+
+      const cx = csX(pt.years).toFixed(1);
+      const cy = csY(pt.pct).toFixed(1);
+      const crossX = document.getElementById(`cs-cross-x`);
+      const crossY = document.getElementById(`cs-cross-y`);
+      if (crossX) {
+        crossX.setAttribute(`x1`, cx);
+        crossX.setAttribute(`y1`, cy);
+        crossX.setAttribute(`x2`, cx);
+        crossX.setAttribute(`y2`, `230`);
+        crossX.setAttribute(`visibility`, `visible`);
+      }
+      if (crossY) {
+        crossY.setAttribute(`x1`, `60`);
+        crossY.setAttribute(`y1`, cy);
+        crossY.setAttribute(`x2`, cx);
+        crossY.setAttribute(`y2`, cy);
+        crossY.setAttribute(`visibility`, `visible`);
+      }
+
+      for (let i = 0; i < CS_POINTS.length; i++) {
+        const btn = document.getElementById(`probe-` + i);
+        const dot = document.getElementById(`cs-dot-` + i);
+        if (btn) {
+          if (i === index) btn.classList.add(`is-active`);
+          else btn.classList.remove(`is-active`);
+        }
+        if (dot) {
+          if (i === index) {
+            dot.setAttribute(`fill`, `var(--data-3)`);
+            dot.setAttribute(`stroke`, `var(--data-3)`);
+            dot.setAttribute(`r`, `7`);
+          } else {
+            dot.setAttribute(`fill`, `var(--background)`);
+            dot.setAttribute(`stroke`, `var(--data-1)`);
+            dot.setAttribute(`r`, `5.5`);
+          }
+        }
+      }
+    }
+
+    function parseRemainingValue(raw) {
+      const cleaned = raw.trim().toLowerCase().replace(/%/g, ``).replace(/grams?/g, ``).replace(/g$/g, ``).trim();
+      if (cleaned === `1/16`) return 6.25;
+      return parseFloat(cleaned);
+    }
+
+    function checkChamber2() {
+      const hlInput = document.getElementById(`c2-halflife`);
+      const remInput = document.getElementById(`c2-remaining`);
+      if (!hlInput || !remInput) return;
+
+      appState.attempts++;
+      hlInput.classList.remove(`is-error`, `is-valid`);
+      remInput.classList.remove(`is-error`, `is-valid`);
+
+      const hlVal = parseFloat(hlInput.value);
+      const remVal = parseRemainingValue(remInput.value);
+
+      if (Number.isNaN(hlVal) || Number.isNaN(remVal)) {
+        if (Number.isNaN(hlVal)) hlInput.classList.add(`is-error`);
+        if (Number.isNaN(remVal)) remInput.classList.add(`is-error`);
+        showFeedback(2, `error`, `Enter numeric values for both the half-life (years) and the remaining amount (%).`);
+        updateProgressUI();
+        saveState();
+        return;
+      }
+
+      const okHl = Math.abs(hlVal - 30) <= 0.5;
+      const okRem = Math.abs(remVal - 6.25) <= 0.35;
+
+      if (okHl && okRem) {
+        hlInput.classList.add(`is-valid`);
+        remInput.classList.add(`is-valid`);
+        appState.cleared[2] = true;
+        showFeedback(2, `success`, `Seal 02 cleared! Cesium-137 has a half-life of 30 years (50% left), and after 4 half-lives (120 years), 6.25% remains. Override Digit: ${CODE_DIGITS[2]}.`);
+      } else {
+        if (!okHl) hlInput.classList.add(`is-error`);
+        else hlInput.classList.add(`is-valid`);
+        if (!okRem) remInput.classList.add(`is-error`);
+        else remInput.classList.add(`is-valid`);
+        showFeedback(2, `error`, `Check your graph readings: click "1 t½" to see the time when 50% remains, and "4 t½" to see what remains after four half-lives.`);
+      }
+
+      updateProgressUI();
+      saveState();
+    }
+
+    /* Chamber 3 Stepper */
+    function renderChamber3Stepper() {
+      const steps = appState.c3Steps;
+      const mass = 40 * Math.pow(0.5, steps);
+      const days = steps * 40;
+      const massEl = document.getElementById(`c3-mass-display`);
+      const stepsEl = document.getElementById(`c3-steps-display`);
+      const timeNoteEl = document.getElementById(`c3-time-note`);
+      const statusEl = document.getElementById(`c3-target-status`);
+      const barEl = document.getElementById(`c3-mass-bar`);
+      const histEl = document.getElementById(`c3-history`);
+      const stepBtn = document.getElementById(`c3-step-btn`);
+
+      if (massEl) massEl.textContent = `${formatMass(mass)} g`;
+      if (stepsEl) stepsEl.textContent = String(steps);
+      if (timeNoteEl) timeNoteEl.textContent = `${days} days elapsed`;
+      if (barEl) {
+        barEl.style.width = `${Math.max(2, (mass / 40) * 100)}%`;
+        if (Math.abs(mass - 1.25) < 0.001) barEl.classList.add(`is-target`);
+        else barEl.classList.remove(`is-target`);
+      }
+      if (statusEl) {
+        if (Math.abs(mass - 1.25) < 0.001) statusEl.textContent = `Target 1.25 g reached!`;
+        else if (mass < 1.25) statusEl.textContent = `Past target — restart steps`;
+        else statusEl.textContent = steps === 0 ? `Start sample` : `Keep halving toward 1.25 g`;
+      }
+      if (stepBtn) stepBtn.disabled = steps >= 7;
+
+      if (histEl) {
+        let html = ``;
+        for (let i = 0; i <= steps; i++) {
+          const m = formatMass(40 * Math.pow(0.5, i));
+          let cls = `step-pill`;
+          if (i === steps) cls += Math.abs(40 * Math.pow(0.5, i) - 1.25) < 0.001 ? ` is-hit` : ` is-latest`;
+          html += `<span class="${cls}">${i} t½: ${m} g</span>`;
+        }
+        histEl.innerHTML = html;
+      }
+    }
+
+    function stepChamber3() {
+      if (appState.c3Steps < 7) {
+        appState.c3Steps++;
+        renderChamber3Stepper();
+        saveState();
+      }
+    }
+
+    function resetChamber3Stepper() {
+      appState.c3Steps = 0;
+      renderChamber3Stepper();
+      saveState();
+    }
+
+    function checkChamber3() {
+      const inp = document.getElementById(`c3-answer`);
+      if (!inp) return;
+      appState.attempts++;
+      inp.classList.remove(`is-error`, `is-valid`);
+
+      const val = parseFloat(inp.value);
+      if (Number.isNaN(val)) {
+        inp.classList.add(`is-error`);
+        showFeedback(3, `error`, `Enter the total time in days (numbers only).`);
+        updateProgressUI();
+        saveState();
+        return;
+      }
+
+      if (Math.abs(val - 200) <= 0.1) {
+        inp.classList.add(`is-valid`);
+        appState.cleared[3] = true;
+        showFeedback(3, `success`, `Seal 03 cleared! Going from 40 g to 1.25 g takes 5 half-lives (40 → 20 → 10 → 5 → 2.5 → 1.25 g). 5 × 40 days = 200 days. Override Digit: ${CODE_DIGITS[3]}.`);
+      } else {
+        inp.classList.add(`is-error`);
+        showFeedback(3, `error`, `Not quite. Count the exact number of halving steps from 40 g to 1.25 g, then multiply by 40 days per half-life.`);
+      }
+
+      updateProgressUI();
+      saveState();
+    }
+
+    /* Chamber 4 Stepper */
+    function renderChamber4Stepper() {
+      const steps = appState.c4Steps;
+      const mass = 1000 * Math.pow(0.5, steps);
+      const massEl = document.getElementById(`c4-mass-display`);
+      const stepsEl = document.getElementById(`c4-steps-display`);
+      const intervalEl = document.getElementById(`c4-interval-note`);
+      const statusEl = document.getElementById(`c4-target-status`);
+      const barEl = document.getElementById(`c4-mass-bar`);
+      const histEl = document.getElementById(`c4-history`);
+      const stepBtn = document.getElementById(`c4-step-btn`);
+
+      if (massEl) massEl.textContent = `${formatMass(mass)} g`;
+      if (stepsEl) stepsEl.textContent = String(steps);
+      if (intervalEl) {
+        intervalEl.textContent = steps === 0 ? `Step down to 62.5 g` : `36 min ÷ ${steps} intervals`;
+      }
+      if (barEl) {
+        barEl.style.width = `${Math.max(2, (mass / 1000) * 100)}%`;
+        if (Math.abs(mass - 62.5) < 0.001) barEl.classList.add(`is-target`);
+        else barEl.classList.remove(`is-target`);
+      }
+      if (statusEl) {
+        if (Math.abs(mass - 62.5) < 0.001) statusEl.textContent = `Target 62.5 g reached!`;
+        else if (mass < 62.5) statusEl.textContent = `Past target — restart steps`;
+        else statusEl.textContent = steps === 0 ? `Start sample` : `Keep halving toward 62.5 g`;
+      }
+      if (stepBtn) stepBtn.disabled = steps >= 6;
+
+      if (histEl) {
+        let html = ``;
+        for (let i = 0; i <= steps; i++) {
+          const m = formatMass(1000 * Math.pow(0.5, i));
+          let cls = `step-pill`;
+          if (i === steps) cls += Math.abs(1000 * Math.pow(0.5, i) - 62.5) < 0.001 ? ` is-hit` : ` is-latest`;
+          html += `<span class="${cls}">${i} t½: ${m} g</span>`;
+        }
+        histEl.innerHTML = html;
+      }
+    }
+
+    function stepChamber4() {
+      if (appState.c4Steps < 6) {
+        appState.c4Steps++;
+        renderChamber4Stepper();
+        saveState();
+      }
+    }
+
+    function resetChamber4Stepper() {
+      appState.c4Steps = 0;
+      renderChamber4Stepper();
+      saveState();
+    }
+
+    function checkChamber4() {
+      const inp = document.getElementById(`c4-answer`);
+      if (!inp) return;
+      appState.attempts++;
+      inp.classList.remove(`is-error`, `is-valid`);
+
+      const val = parseFloat(inp.value);
+      if (Number.isNaN(val)) {
+        inp.classList.add(`is-error`);
+        showFeedback(4, `error`, `Enter the half-life in minutes (numbers only).`);
+        updateProgressUI();
+        saveState();
+        return;
+      }
+
+      if (Math.abs(val - 9) <= 0.1) {
+        inp.classList.add(`is-valid`);
+        appState.cleared[4] = true;
+        showFeedback(4, `success`, `Seal 04 cleared! Decaying from 1000 g to 62.5 g requires 4 half-lives (1000 → 500 → 250 → 125 → 62.5 g). 36 min ÷ 4 = 9 minutes. Override Digit: ${CODE_DIGITS[4]}.`);
+      } else {
+        inp.classList.add(`is-error`);
+        showFeedback(4, `error`, `Not quite. Count the number of half-lives needed to reach 62.5 g, then divide the total time (36 minutes) by that count.`);
+      }
+
+      updateProgressUI();
+      saveState();
+    }
+
+    /* Chamber 5 Stepper */
+    function renderChamber5Stepper() {
+      const steps = appState.c5Steps;
+      const hours = steps * 2;
+      const mass = 16 * Math.pow(0.5, steps);
+      const timeEl = document.getElementById(`c5-time-display`);
+      const stepsNoteEl = document.getElementById(`c5-steps-note`);
+      const massEl = document.getElementById(`c5-mass-display`);
+      const statusEl = document.getElementById(`c5-target-status`);
+      const barEl = document.getElementById(`c5-mass-bar`);
+      const histEl = document.getElementById(`c5-history`);
+      const stepBtn = document.getElementById(`c5-step-btn`);
+
+      if (timeEl) timeEl.textContent = `${hours} hr`;
+      if (stepsNoteEl) stepsNoteEl.textContent = `${steps} half-lives`;
+      if (massEl) massEl.textContent = `${formatMass(mass)} g`;
+      if (barEl) {
+        barEl.style.width = `${Math.max(2, (mass / 16) * 100)}%`;
+        if (hours === 10) barEl.classList.add(`is-target`);
+        else barEl.classList.remove(`is-target`);
+      }
+      if (statusEl) {
+        if (hours === 10) statusEl.textContent = `10 hours reached!`;
+        else if (hours > 10) statusEl.textContent = `Past 10 hr — restart clock`;
+        else statusEl.textContent = `Advance clock to 10 hr`;
+      }
+      if (stepBtn) stepBtn.disabled = steps >= 6;
+
+      if (histEl) {
+        let html = ``;
+        for (let i = 0; i <= steps; i++) {
+          const hr = i * 2;
+          const m = formatMass(16 * Math.pow(0.5, i));
+          let cls = `step-pill`;
+          if (i === steps) cls += hr === 10 ? ` is-hit` : ` is-latest`;
+          html += `<span class="${cls}">${hr} hr: ${m} g</span>`;
+        }
+        histEl.innerHTML = html;
+      }
+    }
+
+    function stepChamber5() {
+      if (appState.c5Steps < 6) {
+        appState.c5Steps++;
+        renderChamber5Stepper();
+        saveState();
+      }
+    }
+
+    function resetChamber5Stepper() {
+      appState.c5Steps = 0;
+      renderChamber5Stepper();
+      saveState();
+    }
+
+    function parseMassInput(raw) {
+      const cleaned = raw.trim().toLowerCase().replace(/grams?/g, ``).replace(/g$/g, ``).trim();
+      if (cleaned === `1/2`) return 0.5;
+      return parseFloat(cleaned);
+    }
+
+    function checkChamber5() {
+      const inp = document.getElementById(`c5-answer`);
+      if (!inp) return;
+      appState.attempts++;
+      inp.classList.remove(`is-error`, `is-valid`);
+
+      const val = parseMassInput(inp.value);
+      if (Number.isNaN(val)) {
+        inp.classList.add(`is-error`);
+        showFeedback(5, `error`, `Enter the remaining mass in grams (for example, 0.5).`);
+        updateProgressUI();
+        saveState();
+        return;
+      }
+
+      if (Math.abs(val - 0.5) <= 0.01) {
+        inp.classList.add(`is-valid`);
+        appState.cleared[5] = true;
+        showFeedback(5, `success`, `Seal 05 cleared! 10 hours ÷ 2 hours = 5 half-lives. Halving 16 g five times gives 0.5 g left. Override Digit: ${CODE_DIGITS[5]}. Proceed to the Final Containment Airlock below!`);
+      } else {
+        inp.classList.add(`is-error`);
+        showFeedback(5, `error`, `Not quite. Divide 10 hours by the 2-hour half-life to find the number of steps, then halve 16 g that many times.`);
+      }
+
+      updateProgressUI();
+      saveState();
+    }
+
+    /* Final Escape Airlock */
+    function verifyFinalEscape() {
+      const codeInput = document.getElementById(`final-code-input`);
+      if (!codeInput) return;
+
+      appState.attempts++;
+      codeInput.classList.remove(`is-error`, `is-valid`);
+      const entered = codeInput.value.trim();
+
+      if (entered === MASTER_CODE) {
+        codeInput.classList.add(`is-valid`);
+        appState.escaped = true;
+        showFeedback(`final`, `success`, `Override code ${MASTER_CODE} accepted! Containment doors unlocked.`);
+      } else {
+        codeInput.classList.add(`is-error`);
+        showFeedback(`final`, `error`, `Invalid override code. Check the 5 digits shown in your Airlock Override display at the top of the page.`);
+      }
+
+      updateProgressUI();
+      saveState();
+    }
+
+    function exportLabReport() {
+      const report = [
+        `HALF-LIFE CONTAINMENT ESCAPE ROOM — LAB REVIEW SUMMARY`,
+        `======================================================`,
+        `Override Code Verified: ${MASTER_CODE}`,
+        `Total Verification Attempts: ${appState.attempts}`,
+        ``,
+        `1. Half-Life Definition & Decay Rate`,
+        `   - Each radioisotope has its own characteristic half-life.`,
+        `   - The decay rate is constant; nothing (temperature, pressure, catalysts) speeds it up or slows it down.`,
+        ``,
+        `2. Interpreting Cesium-137 Decay Graph`,
+        `   - Half-life of Cesium-137: 30 years`,
+        `   - Remaining after 4 half-lives (120 years): 6.25% (1/16 of original sample)`,
+        ``,
+        `3. Calculating Total Decay Time`,
+        `   - Sample: 40 g -> 1.25 g (t1/2 = 40 days)`,
+        `   - Halving steps: 40 -> 20 -> 10 -> 5 -> 2.5 -> 1.25 g (n = 5 half-lives)`,
+        `   - Total Time: 5 * 40 days = 200 days`,
+        ``,
+        `4. Finding Half-Life Value`,
+        `   - Sample: 1000 g -> 62.5 g in 36 minutes`,
+        `   - Halving steps: 1000 -> 500 -> 250 -> 125 -> 62.5 g (n = 4 half-lives)`,
+        `   - Half-Life: 36 min / 4 = 9 minutes`,
+        ``,
+        `5. Calculating Remaining Material`,
+        `   - Sample: 16 g, t1/2 = 2 hours, T = 10 hours`,
+        `   - Number of half-lives: n = 10 / 2 = 5`,
+        `   - Remaining Mass: 16 g * (0.5)^5 = 0.5 g`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: report,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `half-life-escape-review.txt`
+        });
+        return;
+      }
+
+      // Standard browser file download fallback for GitHub Pages
+      const blob = new Blob([report], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `half-life-escape-review.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* Custom Half-Life Sandbox (dedicated slider/number handlers) */
+    function syncSandboxN0FromSlider(val) {
+      const numEl = document.getElementById(`sb-n0-num`);
+      if (numEl) numEl.value = val;
+      updateSandbox();
+    }
+    function syncSandboxN0FromNum(val) {
+      const sliderEl = document.getElementById(`sb-n0-slider`);
+      if (sliderEl) sliderEl.value = Math.min(1000, Math.max(1, parseFloat(val) || 1));
+      updateSandbox();
+    }
+    function syncSandboxHLFromSlider(val) {
+      const numEl = document.getElementById(`sb-hl-num`);
+      if (numEl) numEl.value = val;
+      updateSandbox();
+    }
+    function syncSandboxHLFromNum(val) {
+      const sliderEl = document.getElementById(`sb-hl-slider`);
+      if (sliderEl) sliderEl.value = Math.min(100, Math.max(1, parseFloat(val) || 1));
+      updateSandbox();
+    }
+    function syncSandboxTFromSlider(val) {
+      const numEl = document.getElementById(`sb-t-num`);
+      if (numEl) numEl.value = val;
+      updateSandbox();
+    }
+    function syncSandboxTFromNum(val) {
+      const sliderEl = document.getElementById(`sb-t-slider`);
+      if (sliderEl) sliderEl.value = Math.min(500, Math.max(0, parseFloat(val) || 0));
+      updateSandbox();
+    }
+
+    function loadSandboxPreset(n0, hl, t) {
+      const n0S = document.getElementById(`sb-n0-slider`);
+      const n0N = document.getElementById(`sb-n0-num`);
+      const hlS = document.getElementById(`sb-hl-slider`);
+      const hlN = document.getElementById(`sb-hl-num`);
+      const tS = document.getElementById(`sb-t-slider`);
+      const tN = document.getElementById(`sb-t-num`);
+
+      if (n0S) n0S.value = n0;
+      if (n0N) n0N.value = n0;
+      if (hlS) hlS.value = hl;
+      if (hlN) hlN.value = hl;
+      if (tS) tS.value = t;
+      if (tN) tN.value = t;
+      updateSandbox();
+    }
+
+    function updateSandbox() {
+      const n0El = document.getElementById(`sb-n0-num`);
+      const hlEl = document.getElementById(`sb-hl-num`);
+      const tEl = document.getElementById(`sb-t-num`);
+      const outN = document.getElementById(`sb-out-n`);
+      const outMass = document.getElementById(`sb-out-mass`);
+      const outPct = document.getElementById(`sb-out-pct`);
+      const svg = document.getElementById(`sb-chart`);
+      if (!n0El || !hlEl || !tEl || !svg) return;
+
+      const n0 = Math.max(0.01, parseFloat(n0El.value) || 100);
+      const hl = Math.max(0.1, parseFloat(hlEl.value) || 30);
+      const t = Math.max(0, parseFloat(tEl.value) || 0);
+
+      const n = t / hl;
+      const rem = n0 * Math.pow(0.5, n);
+      const pct = 100 * Math.pow(0.5, n);
+
+      if (outN) outN.textContent = n.toFixed(2);
+      if (outMass) outMass.textContent = `${formatMass(rem)} g`;
+      if (outPct) outPct.textContent = `${pct.toFixed(2)}%`;
+
+      const maxT = Math.max(hl * 5, t, 1);
+      function xMap(timeVal) { return 55 + (timeVal / maxT) * 455; }
+      function yMap(massVal) { return 200 - (massVal / n0) * 170; }
+
+      let dCurve = ``;
+      let dArea = `M ${xMap(0).toFixed(1)} ${yMap(0).toFixed(1)}`;
+      for (let i = 0; i <= 50; i++) {
+        const ti = (maxT * i) / 50;
+        const mi = n0 * Math.pow(0.5, ti / hl);
+        const px = xMap(ti).toFixed(1);
+        const py = yMap(mi).toFixed(1);
+        dCurve += (i === 0 ? `M ` : ` L `) + `${px} ${py}`;
+        dArea += ` L ${px} ${py}`;
+      }
+      dArea += ` L ${xMap(maxT).toFixed(1)} ${yMap(0).toFixed(1)} Z`;
+
+      const curX = xMap(t).toFixed(1);
+      const curY = yMap(rem).toFixed(1);
+
+      svg.innerHTML = `
+        <line x1="55" y1="30" x2="510" y2="30" stroke="var(--outline-variant)" stroke-width="1" />
+        <line x1="55" y1="115" x2="510" y2="115" stroke="var(--outline-variant)" stroke-width="1" />
+        <line x1="55" y1="200" x2="510" y2="200" stroke="var(--outline)" stroke-width="1.5" />
+        <line x1="55" y1="30" x2="55" y2="200" stroke="var(--outline)" stroke-width="1.5" />
+        <text x="48" y="34" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${formatMass(n0)}g</text>
+        <text x="48" y="119" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${formatMass(n0 * 0.5)}g</text>
+        <text x="48" y="204" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">0g</text>
+        <text x="55" y="220" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">0</text>
+        <text x="510" y="220" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${formatMass(maxT)}</text>
+        <path d="${dArea}" fill="var(--chart-area)" stroke="none"></path>
+        <path d="${dCurve}" fill="none" stroke="var(--data-1)" stroke-width="2.5" stroke-linecap="round"></path>
+        <line x1="${curX}" y1="${curY}" x2="${curX}" y2="200" stroke="var(--data-2)" stroke-width="1.5" stroke-dasharray="4 3" />
+        <line x1="55" y1="${curY}" x2="${curX}" y2="${curY}" stroke="var(--data-2)" stroke-width="1.5" stroke-dasharray="4 3" />
+        <circle cx="${curX}" cy="${curY}" r="6" fill="var(--data-2)" stroke="var(--background)" stroke-width="2" />
+      `;
+    }
+
+    async function initApp() {
+      buildCesiumChart();
+
+      let loadedFromHost = false;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+            if (!appState.cleared) appState.cleared = { 1: false, 2: false, 3: false, 4: false, 5: false };
+            loadedFromHost = true;
+          }
+        } catch (err) {
+          // Fall back to localStorage
+        }
+      }
+
+      if (!loadedFromHost) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved && typeof saved === `object`) {
+              appState = Object.assign({}, appState, saved);
+              if (!appState.cleared) appState.cleared = { 1: false, 2: false, 3: false, 4: false, 5: false };
+            }
+          }
+        } catch (err) {
+          // Use clean initial state
+        }
+      }
+
+      const b1 = document.getElementById(`c1-blank1`);
+      const b2 = document.getElementById(`c1-blank2`);
+      const c2h = document.getElementById(`c2-halflife`);
+      const c2r = document.getElementById(`c2-remaining`);
+      const c3a = document.getElementById(`c3-answer`);
+      const c4a = document.getElementById(`c4-answer`);
+      const c5a = document.getElementById(`c5-answer`);
+
+      if (b1 && appState.c1Blank1) b1.value = appState.c1Blank1;
+      if (b2 && appState.c1Blank2) b2.value = appState.c1Blank2;
+      if (c2h && appState.c2Halflife) c2h.value = appState.c2Halflife;
+      if (c2r && appState.c2Remaining) c2r.value = appState.c2Remaining;
+      if (c3a && appState.c3Answer) c3a.value = appState.c3Answer;
+      if (c4a && appState.c4Answer) c4a.value = appState.c4Answer;
+      if (c5a && appState.c5Answer) c5a.value = appState.c5Answer;
+
+      if (appState.cleared[1] && b1 && b2) {
+        b1.classList.add(`is-valid`);
+        b2.classList.add(`is-valid`);
+      }
+      if (appState.cleared[2] && c2h && c2r) {
+        c2h.classList.add(`is-valid`);
+        c2r.classList.add(`is-valid`);
+      }
+      if (appState.cleared[3] && c3a) c3a.classList.add(`is-valid`);
+      if (appState.cleared[4] && c4a) c4a.classList.add(`is-valid`);
+      if (appState.cleared[5] && c5a) c5a.classList.add(`is-valid`);
+      const finalInp = document.getElementById(`final-code-input`);
+      if (appState.escaped && finalInp) {
+        finalInp.value = MASTER_CODE;
+        finalInp.classList.add(`is-valid`);
+      }
+
+      inspectCesiumPoint(appState.csProbeIndex || 0);
+      renderChamber3Stepper();
+      renderChamber4Stepper();
+      renderChamber5Stepper();
+      updateProgressUI();
+      updateSandbox();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
